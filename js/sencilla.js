@@ -10,14 +10,10 @@ var $=function(id){return document.getElementById(id);};
 try{tickets=JSON.parse(localStorage.getItem(CLAVE)||"[]");if(!Array.isArray(tickets))tickets=[];}catch(e){tickets=[];}
 function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify(tickets));}catch(e){console.warn("No se pudieron guardar los tickets en este dispositivo.",e);}}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function dos(n){return String(n).padStart(2,"0");}
-function fecha(d){return dos(d.getDate())+"/"+dos(d.getMonth()+1)+"/"+d.getFullYear();}
-function hora(d){return dos(d.getHours())+":"+dos(d.getMinutes());}
 function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 function usa(a,b){return String(a==null?"":a).trim()!==""||String(b==null?"":b).trim()!=="";}
 function resta(a,b){return Math.round((num(a)-num(b))*100)/100;}
 function totalClienteNuevo(){return Math.round((tickets.reduce(function(a,t){return a+num(t.total1);},0)-tickets.reduce(function(a,t){return a+num(t.total2);},0))*100)/100;}
-function pintarReloj(){var d=new Date();$("simple-fecha").textContent=fecha(d);$("simple-hora").textContent=hora(d);}
 function pintarClienteNuevoGlobal(){var el=$("simple-cliente-nuevo-global");if(el)el.textContent=dinero.format(totalClienteNuevo());}
 function actualizar(){var c=window.cotizacionSencillaActual;$("simple-agregar").disabled=!(c&&c.cajas>0);}
 function fotoItems(){
@@ -27,8 +23,7 @@ function fotoItems(){
 }
 function agregar(){
   var c=window.cotizacionSencillaActual;if(!c||!c.cajas)return;
-  var d=new Date();
-  tickets.push({fecha:fecha(d),hora:hora(d),items:fotoItems(),cajas:c.cajas,total:c.total,total1:$("simple-total1").value.trim(),total2:$("simple-total2").value.trim(),observaciones:$("simple-observaciones").value.trim(),cliente:$("simple-cliente").value.trim()});
+tickets.push({items:fotoItems(),cajas:c.cajas,total:c.total,total1:$("simple-total1").value.trim(),total2:$("simple-total2").value.trim(),observaciones:$("simple-observaciones").value.trim(),cliente:$("simple-cliente").value.trim()});
   guardar();limpiarActual(true);pintarLista();
   var l=$("simple-lista");if(l&&l.lastElementChild&&l.lastElementChild.scrollIntoView)l.lastElementChild.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
@@ -37,7 +32,6 @@ function limpiarActual(sinConfirmar){
   if(!sinConfirmar&&hay&&!confirm("¿Limpiar el ticket en curso? Se borrarán productos, Total 1, Total 2 y observaciones."))return;
   $("simple-total1").value="";$("simple-total2").value="";$("simple-observaciones").value="";$("simple-cliente").value="";
   if(window.Cotizador&&window.Cotizador.limpiarSencilla)window.Cotizador.limpiarSencilla();
-  pintarReloj();
 }
 function htmlTicket(t,i){
   var filas=t.items.map(function(p){var caja=Number(p.precio)||((Number(p.cajas)||0)?Number(p.importe)/(Number(p.cajas)||1):0),cantidad=Number(p.cajas)||0;return '<div class="simple-item-fila"><span><b>'+esc(p.nombre||p.descripcion)+'</b> · '+esc(p.presentacion||"")+'<small>Cantidad: '+cantidad+' cajas · '+dinero.format(caja)+' por caja</small><small>'+cantidad+' × '+dinero.format(caja)+' = '+dinero.format(p.importe)+'</small></span><strong>'+dinero.format(p.importe)+'</strong></div>';}).join("");
@@ -84,13 +78,9 @@ $("simple-lista").addEventListener("input",alEscribir);
 $("simple-lista").addEventListener("click",alPulsar);
 $("simple-enviar-todos").addEventListener("click",enviar);
 $("simple-reiniciar-todo").addEventListener("click",reiniciarTodo);
-document.addEventListener("visibilitychange",function(){if(!document.hidden)pintarReloj();});
-window.addEventListener("focus",pintarReloj);
-setInterval(pintarReloj,15000);
-pintarReloj();pintarLista();
+pintarLista();
 function datos(){
-  var d=new Date();
-  return {fecha:fecha(d),hora:hora(d),cliente:$("simple-cliente").value.trim(),observaciones:$("simple-observaciones").value.trim()};
+  return {cliente:$("simple-cliente").value.trim(),observaciones:$("simple-observaciones").value.trim()};
 }
 window.TicketSencillo={actualizar:actualizar,agregar:agregar,enviar:enviar,datos:datos};
 })();
